@@ -1,10 +1,9 @@
 #include "Table.h"
-#include <cstring>
 
 void Table::resize() {
     if (count >= capacity) {
         size_t newCap = (capacity == 0) ? 1 : capacity * 2;
-        ExtendedRecord* temp = new ExtendedRecord[newCap];
+        Record** temp = new Record*[newCap];
         for (size_t i = 0; i < count; ++i) {
             temp[i] = records[i];
         }
@@ -16,55 +15,60 @@ void Table::resize() {
 
 Table::Table() : records(nullptr), count(0), capacity(0) {
     capacity = 1;
-    records = new ExtendedRecord[capacity];
+    records = new Record*[capacity];
 }
 
 Table::~Table() {
+    for (size_t i = 0; i < count; ++i) {
+        delete records[i];
+    }
     delete[] records;
 }
 
-void Table::addRecord(const ExtendedRecord& record) {
+void Table::addRecord(const Record& record) {
     resize();
-    records[count] = record;
+    records[count] = record.clone();
     ++count;
 }
 
 void Table::removeRecord(size_t index) {
     if (index >= count) return;
+    delete records[index];
     for (size_t i = index; i < count - 1; ++i) {
         records[i] = records[i + 1];
     }
     --count;
 }
 
-void Table::updateRecord(size_t index, const ExtendedRecord& record) {
+void Table::updateRecord(size_t index, const Record& record) {
     if (index < count) {
-        records[index] = record;
+        delete records[index];
+        records[index] = record.clone();
     }
 }
 
-size_t Table::getRecordCount() const {
+size t Table::getRecordCount() const {
     return count;
 }
 
-ExtendedRecord& Table::operator[](size_t index) {
+Record& Table::operator[](size_t index) {
     if (index >= count) {
-        return records[count - 1];
+        return *records[count - 1];
     }
-    return records[index];
+    return *records[index];
 }
 
-const ExtendedRecord& Table::operator[](size_t index) const {
+const Record& Table::operator[](size_t index) const {
     if (index >= count) {
-        return records[count - 1];
+        return *records[count - 1];
     }
-    return records[index];
+    return *records[index];
 }
 
 std::ostream& operator<<(std::ostream& os, const Table& table) {
     os << "=== TABLE (" << table.count << " records) ===\n";
     for (size_t i = 0; i < table.count; ++i) {
-        os << "[" << i << "] " << table.records[i] << "\n";
+        os << "[" << i << "] " << *table.records[i] << "\n";
     }
     return os;
 }

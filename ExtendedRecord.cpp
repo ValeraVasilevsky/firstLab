@@ -28,6 +28,10 @@ void ExtendedRecord::setPhone(const char* p) { phone = MyString(p); }
 void ExtendedRecord::setDepartment(const char* d) { department = MyString(d); }
 void ExtendedRecord::setPosition(const char* p) { position = MyString(p); }
 
+Record* ExtendedRecord::clone() const {
+    return new ExtendedRecord(*this);
+}
+
 std::ostream& ExtendedRecord::print(std::ostream& os) const {
     os << "Name: " << name 
        << ", Email: " << email

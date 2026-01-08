@@ -24,6 +24,8 @@ public:
     void setDepartment(const char* d);
     void setPosition(const char* p);
 
+    Record* clone() const override;
+
     std::ostream& print(std::ostream& os) const override;
 };
 

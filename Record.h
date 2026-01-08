@@ -22,6 +22,8 @@ public:
     void setName(const char* n);
     void setEmail(const char* e);
 
+    virtual Record* clone() const = 0;
+
     virtual std::ostream& print(std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const Record& r);
 };
